@@ -67,3 +67,14 @@ console.log(JSON.stringify({ ok: true, ideal: ideal.favorableProbabilityPct, av4
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
     )
     assert res.returncode == 0, f"AlpinSafe Node-Test fehlgeschlagen: {res.stderr}"
+
+
+def test_alpinsafe_git_remote_and_live_github_pages_url():
+    import subprocess, urllib.request
+    r = subprocess.run(["git", "-C", str(APP_DIR), "remote", "get-url", "origin"], capture_output=True, text=True, check=True)
+    assert "ManiakBervogie/AlpinSafe" in r.stdout
+    req = urllib.request.Request("https://maniakbervogie.github.io/AlpinSafe/", headers={"User-Agent": "AlpinSafe-Test/1.0"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        html = resp.read().decode("utf-8", errors="replace")
+        assert resp.status == 200
+        assert "AlpinSafe" in html and "NO FALSE SENSE OF SECURITY" in html
