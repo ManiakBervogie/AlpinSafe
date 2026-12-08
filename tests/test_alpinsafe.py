@@ -78,3 +78,27 @@ def test_alpinsafe_git_remote_and_live_github_pages_url():
         html = resp.read().decode("utf-8", errors="replace")
         assert resp.status == 200
         assert "AlpinSafe" in html and "NO FALSE SENSE OF SECURITY" in html
+
+def test_alpinsafe_v11_pwa_offline_and_open_data_weather_mapper():
+    import json, subprocess
+    assert (APP_DIR / 'manifest.webmanifest').exists()
+    assert (APP_DIR / 'sw.js').exists()
+    assert (APP_DIR / 'icon.svg').exists()
+    mf = json.loads((APP_DIR / 'manifest.webmanifest').read_text(encoding='utf-8-sig'))
+    assert mf['display'] == 'standalone'
+    sw = (APP_DIR / 'sw.js').read_text(encoding='utf-8-sig')
+    assert 'alpinsafe_engine.js' in sw and 'caches.match' in sw
+    runner = '\n'.join([
+        'const fs = require("fs"), vm = require("vm");',
+        'const ctx = { window: {}, console }; ctx.window = ctx;',
+        'vm.createContext(ctx); vm.runInContext(fs.readFileSync(process.env.ENG, "utf8"), ctx);',
+        'const { ALPINE_PEAK_PRESETS, mapOpenMeteoToAlpineInputs, evaluateAlpineConditions } = ctx.AlpinSafeEngine;',
+        'if (!ALPINE_PEAK_PRESETS.warscheneck || !ALPINE_PEAK_PRESETS.grossglockner) throw new Error("Gipfel-Presets fehlen");',
+        'const mapped = mapOpenMeteoToAlpineInputs({ current: { temperature_2m: -4, wind_speed_10m: 68, weather_code: 95 }, hourly: { snowfall: Array.of(20, 15), visibility: [100, 120] } }, 3);',
+        'if (!mapped.thunderstormRisk || mapped.windSpeedKmh !== 68 || mapped.freshSnowCm !== 35) throw new Error("Wetter-Mapping fehlerhaft: " + JSON.stringify(mapped));',
+        'const risk = evaluateAlpineConditions({ region: ALPINE_PEAK_PRESETS.grossglockner.name, activity: "bergsteigen", avalancheLevel: mapped.avalancheLevel, slopeAngleDeg: 38, windSpeedKmh: mapped.windSpeedKmh, freshSnowCm: mapped.freshSnowCm, visibilityMeters: mapped.visibilityMeters, thunderstormRisk: mapped.thunderstormRisk, icingRisk: mapped.icingRisk, reports: [{ ageHours: 0, text: mapped.summaryReport }] });',
+        'if (risk.riskBand !== "CRITICAL_AVOID" || risk.favorableProbabilityPct > 15) throw new Error("Sturm+Gewitter+Neuschnee nicht konservativ gekappt: " + JSON.stringify(risk));',
+        'console.log(JSON.stringify({ ok: true, riskBand: risk.riskBand, fav: risk.favorableProbabilityPct }));'
+    ])
+    res = subprocess.run(['node', '-e', runner], env={'PATH': '', 'SystemRoot': r'C:\Windows', 'ENG': str(APP_DIR / 'alpinsafe_engine.js')}, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10)
+    assert res.returncode == 0, res.stderr

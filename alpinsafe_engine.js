@@ -105,5 +105,35 @@
       safetyDisclaimer: 'SICHERHEITSHINWEIS: KI- & Community-Prognosen sind Wahrscheinlichkeits-Schaetzungen und bieten KEINE Sicherheitsgarantie. Vor jeder Tour zwingend amtlichen Lawinenwarndienst (lawine.at / avalanches.org), GeoSphere-Wetterbericht pruefen und eigene Gelaendebeurteilung durchfuehren!'
     };
   }
-  global.AlpinSafeEngine = { evaluateAlpineConditions };
+  const ALPINE_PEAK_PRESETS = {
+    warscheneck: { name: 'Totes Gebirge / Warscheneck (2388m)', lat: 47.6525, lon: 14.2428, elev: 2388, defaultSlope: 32 },
+    dachstein: { name: 'Dachstein / Gosaukamm (2995m)', lat: 47.4753, lon: 13.6056, elev: 2995, defaultSlope: 35 },
+    grossglockner: { name: 'Hohe Tauern / Grossglockner (3798m)', lat: 47.0744, lon: 12.6939, elev: 3798, defaultSlope: 38 },
+    rax: { name: 'Rax / Heukuppe (2007m)', lat: 47.7131, lon: 15.6914, elev: 2007, defaultSlope: 28 },
+    arlberg: { name: 'Arlberg / Valluga (2809m)', lat: 47.1575, lon: 10.2131, elev: 2809, defaultSlope: 34 },
+    stubai: { name: 'Stubaier Alpen / Zuckerhuetl (3507m)', lat: 46.9606, lon: 11.1536, elev: 3507, defaultSlope: 35 }
+  };
+  function mapOpenMeteoToAlpineInputs(apiJson, currentAvLevel){
+    const cur = (apiJson && apiJson.current) || {};
+    const hourly = (apiJson && apiJson.hourly) || {};
+    const windKmh = Math.round(Number(cur.wind_speed_10m || cur.windspeed_10m || 15));
+    const tempC = Number(cur.temperature_2m != null ? cur.temperature_2m : 0);
+    const wCode = Number(cur.weather_code || cur.weathercode || 0);
+    const snowArr = Array.isArray(hourly.snowfall) ? hourly.snowfall.slice(0, 24) : [];
+    const freshSnowCm = Math.round(snowArr.reduce((acc, v) => acc + (Number(v) || 0), 0));
+    const visArr = Array.isArray(hourly.visibility) ? hourly.visibility.slice(0, 6) : [];
+    const visibilityMeters = visArr.length ? Math.round(Math.min(...visArr.map(v => Number(v) || 2000))) : (wCode >= 45 ? 120 : 2500);
+    const thunderstormRisk = [95, 96, 99].includes(wCode);
+    const icingRisk = (tempC <= 1 && tempC >= -6) || [56, 57, 66, 67].includes(wCode);
+    return {
+      avalancheLevel: Math.max(1, Math.min(5, Number(currentAvLevel || 2))),
+      windSpeedKmh: windKmh,
+      freshSnowCm: freshSnowCm,
+      visibilityMeters: visibilityMeters,
+      thunderstormRisk: thunderstormRisk,
+      icingRisk: icingRisk,
+      summaryReport: '0h: Live-Bergwetter (Open-Data): ' + tempC + ' Grad C, Wind ' + windKmh + ' km/h, Neuschnee 24h: ' + freshSnowCm + ' cm, Sicht ~' + visibilityMeters + 'm.'
+    };
+  }
+  global.AlpinSafeEngine = { evaluateAlpineConditions, ALPINE_PEAK_PRESETS, mapOpenMeteoToAlpineInputs };
 })(typeof window !== 'undefined' ? window : globalThis);

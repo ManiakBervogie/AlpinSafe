@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AlpinSafe - Konservative Verhaeltnis- &amp; Sicherheits-Prognose</title>
-<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="theme-color" content="#0284c7"><link rel="stylesheet" href="style.css">
 </head><body>
 <div class="wrap">
 <div class="banner-warn" role="alert"><strong>LEBENSWICHTIGER SICHERHEITSHINWEIS (NO FALSE SENSE OF SECURITY):</strong><br>AlpinSafe kombiniert Community-Meldungen, Wetterdaten und konservative KI-Heuristiken zu einer <strong>unverbindlichen Wahrscheinlichkeits-Schaetzung</strong>. Keine App ersetzt den amtlichen Lawinenwarndienst, den Bergwetterbericht, LVS-Notfallausruestung oder deine eigene Gelaendebeurteilung vor Ort!</div>
@@ -11,7 +11,7 @@
 <div class="grid">
 <section class="card" aria-label="Touren- und Wetterparameter">
 <h2 style="margin:0;font-size:16px">1. Gebiet, Aktivitaet &amp; Wetterdaten</h2>
-<div><label for="regionIn">Gebiet / Gipfel / Route</label><input id="regionIn" value="Dachstein / Gosaukamm (Nordseite)"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:190px"><label for="peakPreset">AT-Gipfel Schnellwahl</label><select id="peakPreset" onchange="applyPeakPreset()"><option value="dachstein">Dachstein / Gosaukamm (2995m)</option><option value="warscheneck">Totes Gebirge / Warscheneck (2388m)</option><option value="grossglockner">Hohe Tauern / Grossglockner (3798m)</option><option value="rax">Rax / Heukuppe (2007m)</option><option value="arlberg">Arlberg / Valluga (2809m)</option><option value="stubai">Stubaier Alpen / Zuckerhuetl (3507m)</option></select></div><button type="button" class="btn" style="background:linear-gradient(135deg,#6366f1,#06b6d4)" onclick="fetchLiveMountainWeather()">Live-Bergwetter laden</button></div><div id="weatherStatus" style="font-size:12px;color:#7dd3fc">Offline-PWA bereit (funktioniert auch im Funkloch am Berg).</div><div><label for="regionIn">Gebiet / Gipfel / Route</label><input id="regionIn" value="Dachstein / Gosaukamm (Nordseite)"></div>
 <div class="row2"><div><label for="actIn">Disziplin</label><select id="actIn"><option value="skitour">Skitour / Freeride</option><option value="bergsteigen">Bergsteigen / Hochtour</option><option value="wandern">Alpinwandern</option><option value="skifahren">Skifahren (Gelaende)</option></select></div>
 <div><label for="avIn">Amtliche Lawinenwarnstufe (1-5)</label><select id="avIn"><option value="1">1 - Gering</option><option value="2" selected>2 - Maessig</option><option value="3">3 - Erheblich</option><option value="4">4 - Gross</option><option value="5">5 - Sehr gross</option></select></div></div>
 <div class="row2"><div><label for="slopeIn">Steilste Hangneigung (Grad)</label><input id="slopeIn" type="number" min="0" max="60" value="32"></div>

@@ -1,0 +1,18 @@
+{
+  "name": "AlpinSafe - Konservative Alpine Risiko-Prognose",
+  "short_name": "AlpinSafe",
+  "description": "Konservative Touren-, Wetter- & Lawinen-Verhaeltnisprognose fuer Bergsteiger, Wanderer, Skifahrer & Tourengeher (Offline-PWA, 0% Tracking)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0284c7",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
