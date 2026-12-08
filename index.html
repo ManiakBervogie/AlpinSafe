@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AlpinSafe - Konservative Verhaeltnis- &amp; Sicherheits-Prognose</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="wrap">
+<div class="banner-warn" role="alert"><strong>LEBENSWICHTIGER SICHERHEITSHINWEIS (NO FALSE SENSE OF SECURITY):</strong><br>AlpinSafe kombiniert Community-Meldungen, Wetterdaten und konservative KI-Heuristiken zu einer <strong>unverbindlichen Wahrscheinlichkeits-Schaetzung</strong>. Keine App ersetzt den amtlichen Lawinenwarndienst, den Bergwetterbericht, LVS-Notfallausruestung oder deine eigene Gelaendebeurteilung vor Ort!</div>
+<header class="hero"><h1>AlpinSafe - Alpine Verhaeltnis- &amp; Risiko-Prognose</h1><div style="color:#cbd5e1;font-size:13.5px">Fuer Bergsteiger, Wanderer, Skifahrer &amp; Tourengeher | Konservatives Vorsichtsprinzip | 100% DSGVO-konform (0% PC-Last)</div>
+<div class="links"><a href="https://lawine.at" target="_blank" rel="noopener">Lawinenwarndienst AT (lawine.at)</a><a href="https://avalanches.org" target="_blank" rel="noopener">EAWS Europa (avalanches.org)</a><a href="https://geosphere.at" target="_blank" rel="noopener">GeoSphere Austria Bergwetter</a><a href="tel:140">Alpinnotruf 140</a></div></header>
+<div class="grid">
+<section class="card" aria-label="Touren- und Wetterparameter">
+<h2 style="margin:0;font-size:16px">1. Gebiet, Aktivitaet &amp; Wetterdaten</h2>
+<div><label for="regionIn">Gebiet / Gipfel / Route</label><input id="regionIn" value="Dachstein / Gosaukamm (Nordseite)"></div>
+<div class="row2"><div><label for="actIn">Disziplin</label><select id="actIn"><option value="skitour">Skitour / Freeride</option><option value="bergsteigen">Bergsteigen / Hochtour</option><option value="wandern">Alpinwandern</option><option value="skifahren">Skifahren (Gelaende)</option></select></div>
+<div><label for="avIn">Amtliche Lawinenwarnstufe (1-5)</label><select id="avIn"><option value="1">1 - Gering</option><option value="2" selected>2 - Maessig</option><option value="3">3 - Erheblich</option><option value="4">4 - Gross</option><option value="5">5 - Sehr gross</option></select></div></div>
+<div class="row2"><div><label for="slopeIn">Steilste Hangneigung (Grad)</label><input id="slopeIn" type="number" min="0" max="60" value="32"></div>
+<div><label for="windIn">Hoehenwind (km/h)</label><input id="windIn" type="number" min="0" max="180" value="40"></div></div>
+<div class="row2"><div><label for="snowIn">Neuschnee 24h (cm)</label><input id="snowIn" type="number" min="0" max="250" value="15"></div>
+<div><label for="visIn">Sichtweite (Meter)</label><input id="visIn" type="number" min="0" max="10000" value="1200"></div></div>
+<div class="row2"><label><input id="thunderIn" type="checkbox" style="width:auto"> Gewitter- / Blitzgefahr</label><label><input id="iceIn" type="checkbox" checked style="width:auto"> Vereisung / Harschdeckel</label></div>
+<div><label for="repIn">Aktuelle Community-Meldungen (je Zeile: &lt;Alter_in_h&gt;h: &lt;Meldung&gt;)</label><textarea id="repIn" rows="3">6h: Im Gipfelbereich stark verfrachteter Triebschnee, darunter Harschdeckel.
+14h: Aufstieg bis 1900m gut gespurt, ab Waldgrenze boeiger Wind.</textarea></div>
+<button type="button" class="btn" id="calcBtn" onclick="runForecast()">Verhaeltnis-Wahrscheinlichkeit konservativ berechnen</button>
+</section>
+<section class="card" aria-label="Prognose-Ergebnis" aria-live="polite">
+<h2 style="margin:0;font-size:16px">2. Konservative Risiko- &amp; Wahrscheinlichkeits-Analyse</h2>
+<div><span id="riskBadge" class="pill" style="background:#f97316">Berechne...</span></div>
+<div class="kpi-box">
+<div class="kpi"><span>Guenstige Verhaeltnisse</span><strong id="favPct" style="color:#38bdf8">--%</strong></div>
+<div class="kpi"><span>Konservatives Restrisiko</span><strong id="riskPct" style="color:#f87171">--%</strong></div>
+<div class="kpi"><span>Daten-Konfidenz</span><strong id="confPct" style="color:#fbbf24">--%</strong></div>
+</div>
+<div><strong style="font-size:13px;color:#fca5a5">Erkannte Gefahren &amp; Warnsignale:</strong><ul id="hazardList"></ul></div>
+<div><strong style="font-size:13px;color:#6ee7b7">Pflicht-Ausruestung &amp; Checkliste:</strong><ul id="gearList"></ul></div>
+<div id="discBox" style="font-size:12px;color:#cbd5e1;background:#020617;padding:10px;border-radius:10px;border:1px solid #334155"></div>
+</section>
+</div></div>
+<script src="alpinsafe_engine.js"></script>
+<script>function parseReports(raw){return String(raw||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(line=>{const m=line.match(/^(\d+)\s*h\s*:\s*(.+)$/i);return m?{ageHours:Number(m[1]),text:m[2]}:{ageHours:24,text:line};});}function runForecast(){const res=window.AlpinSafeEngine.evaluateAlpineConditions({region:document.getElementById('regionIn').value,activity:document.getElementById('actIn').value,avalancheLevel:Number(document.getElementById('avIn').value),slopeAngleDeg:Number(document.getElementById('slopeIn').value),windSpeedKmh:Number(document.getElementById('windIn').value),freshSnowCm:Number(document.getElementById('snowIn').value),visibilityMeters:Number(document.getElementById('visIn').value),thunderstormRisk:document.getElementById('thunderIn').checked,icingRisk:document.getElementById('iceIn').checked,reports:parseReports(document.getElementById('repIn').value)});const b=document.getElementById('riskBadge');b.textContent=res.riskLabel;b.style.background=res.badgeColor;document.getElementById('favPct').textContent=res.favorableProbabilityPct+'%';document.getElementById('riskPct').textContent=res.residualRiskPct+'%';document.getElementById('confPct').textContent=res.confidencePct+'%';document.getElementById('hazardList').innerHTML=res.hazards.map(h=>'<li>'+h+'</li>').join('');document.getElementById('gearList').innerHTML=res.mandatoryGear.map(g=>'<li>'+g+'</li>').join('');document.getElementById('discBox').textContent=res.safetyDisclaimer;}runForecast();</script></body></html>
